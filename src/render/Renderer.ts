@@ -16,6 +16,7 @@
  */
 
 import type { GameState } from '../core/GameState';
+import { historiaDaFase } from '../data/historia';
 
 /**
  * Limites de viewport em celulas. Em desktop mostramos a fase INTEIRA
@@ -73,10 +74,20 @@ export class Renderer {
       this.elementoTitulo.textContent = estado.fase.nome || `Fase ${estado.fase.id}`;
     }
     if (this.elementoHistoria && estado.fase) {
-      const pista = estado.fase.pista;
-      this.elementoHistoria.innerHTML = pista
-        ? `<p class="historia-fase-pista">${pista}</p>`
-        : `<p class="historia-fase-vazia">Em breve: uma história envolvendo esta fase.</p>`;
+      // Só re-monta na troca de fase (o scroll do leitor sobrevive aos moves)
+      if (this.faseRenderizadaId !== (estado.fase.id ?? null)) {
+        const h = historiaDaFase(estado.fase.id);
+        const pista = estado.fase.pista;
+        let html = '';
+        if (h) {
+          html += `<span class="historia-fase-cap">${h.capitulo}</span>` +
+                  `<p class="historia-fase-texto">${h.texto}</p>`;
+        }
+        if (pista) html += `<p class="historia-fase-pista">💡 ${pista}</p>`;
+        this.elementoHistoria.innerHTML =
+          html || `<p class="historia-fase-vazia">Em breve: uma história envolvendo esta fase.</p>`;
+        this.elementoHistoria.scrollTop = 0;
+      }
     }
 
     this.atualizarHud(estado);

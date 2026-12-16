@@ -427,7 +427,7 @@ button:disabled {
   .tela-inicial {
     overflow-y: auto;
     overflow-x: hidden;
-    max-height: 100dvh;
+    max-height: calc(100dvh - var(--casaes-topo, 0px));
     padding-bottom: 2rem;
     -webkit-overflow-scrolling: touch;
   }
@@ -576,19 +576,19 @@ button:disabled {
   }
 
   /* Cell maior já que a coluna lateral comeu 280+gap = ~300px.
-     A grade tem (100vw - 300 - 60) horizontal e ~100vh - 40 vertical. */
+     A grade tem (100vw - 300 - 60) horizontal e ~100vh - 40 vertical (menos o que a casa do Ensino Social ocupa: --casaes-esq/--casaes-topo). */
   body.modo-ampliado .palco .viewport {
     --tamanho-celula: min(
       clamp(28px, 5.5vw, 96px),
-      calc((100vw - 320px) / var(--view-cols)),
-      calc((100vh - 30px) / var(--view-rows))
+      calc((100vw - 320px - var(--casaes-esq, 0px)) / var(--view-cols) - 2px),
+      calc((100vh - 30px - var(--casaes-topo, 0px)) / var(--view-rows))
     );
   }
   .palco .viewport {
     --tamanho-celula: min(
       clamp(24px, 5vw, 72px),
-      calc((100vw - 320px) / var(--view-cols)),
-      calc((100vh - 90px) / var(--view-rows))
+      calc((100vw - 320px - var(--casaes-esq, 0px)) / var(--view-cols) - 2px),
+      calc((100vh - 90px - var(--casaes-topo, 0px)) / var(--view-rows))
     );
   }
 }
@@ -664,13 +664,15 @@ button:disabled {
    tudo (sem clipping efetivo, ja que view-cols = grade cols). */
 .viewport {
   /* Cell size adaptativo: respeita largura, altura E um max razoavel.
-     Offset reduzido (60h, 180v) pq cabecalho+acoes agora moram numa linha so. */
+     Offset reduzido (60h, 180v) pq cabecalho+acoes agora moram numa linha so.
+     O `- 2px` da largura é o gap entre as células, que o offset fixo não cobria: com 32 colunas (fases grandes do
+     Berusky) o tabuleiro passava da janela. --casaes-esq/--casaes-topo: o que a casa do Ensino Social ocupa. */
   --view-cols: 14;
   --view-rows: 10;
   --tamanho-celula: min(
     clamp(28px, 5.5vw, 72px),
-    calc((100vw - 60px) / var(--view-cols)),
-    calc((100vh - 180px) / var(--view-rows))
+    calc((100vw - 60px - var(--casaes-esq, 0px)) / var(--view-cols) - 2px),
+    calc((100vh - 180px - var(--casaes-topo, 0px)) / var(--view-rows))
   );
   box-sizing: content-box;
   width: calc(var(--view-cols) * var(--tamanho-celula) + (var(--view-cols) - 1) * 2px);
@@ -1214,7 +1216,7 @@ button:disabled {
 .dica-reiniciar {
   position: fixed;
   bottom: 1.5rem;
-  left: 50%;
+  left: calc(50% + var(--casaes-esq, 0px) / 2);
   transform: translateX(-50%);
   z-index: 95;
   display: flex;
@@ -1277,7 +1279,7 @@ button:disabled {
 /* Flash de coleta: overlay grande no centro quando pega gema/chave */
 .coleta-flash {
   position: fixed;
-  top: 50%; left: 50%;
+  top: calc(50% + var(--casaes-topo, 0px) / 2); left: calc(50% + var(--casaes-esq, 0px) / 2);
   transform: translate(-50%, -50%);
   z-index: 90;
   display: flex;
@@ -1324,6 +1326,10 @@ button:disabled {
 .modal-overlay {
   position: fixed;
   inset: 0;
+  /* o modal se centra na área livre, ao lado do trilho e abaixo da faixa da casa do Ensino Social */
+  box-sizing: border-box;
+  padding-left: var(--casaes-esq, 0px);
+  padding-top: var(--casaes-topo, 0px);
   background: rgba(5, 8, 16, 0.78);
   backdrop-filter: blur(4px);
   display: flex;
@@ -1737,7 +1743,7 @@ button:disabled {
 .btn-fechar-fs {
   display: none;
   position: fixed;
-  top: max(0.6rem, var(--safe-top));
+  top: calc(max(0.6rem, var(--safe-top)) + var(--casaes-topo, 0px));
   right: max(0.6rem, var(--safe-right));
   width: 44px;
   height: 44px;
@@ -1777,8 +1783,8 @@ body.modo-ampliado #app {
 body.modo-ampliado .viewport {
   --tamanho-celula: min(
     clamp(24px, 5vw, 80px),
-    calc((100vw - 40px) / var(--view-cols)),
-    calc((100vh - 200px) / var(--view-rows))
+    calc((100vw - 40px - var(--casaes-esq, 0px)) / var(--view-cols) - 2px),
+    calc((100vh - 200px - var(--casaes-topo, 0px)) / var(--view-rows))
   );
 }
 
@@ -1940,8 +1946,8 @@ body.modo-ampliado .viewport {
   .palco .viewport {
     --tamanho-celula: min(
       clamp(20px, 5vw, 90px),
-      calc((100vw - 220px - var(--safe-left) - var(--safe-right)) / var(--view-cols)),
-      calc((100dvh - 20px - var(--safe-top) - var(--safe-bottom)) / var(--view-rows))
+      calc((100vw - 220px - var(--casaes-esq, 0px) - var(--safe-left) - var(--safe-right)) / var(--view-cols) - 2px),
+      calc((100dvh - 20px - var(--casaes-topo, 0px) - var(--safe-top) - var(--safe-bottom)) / var(--view-rows))
     ) !important;
   }
 }
@@ -1974,8 +1980,8 @@ body.modo-ampliado .viewport {
   .viewport {
     --tamanho-celula: min(
       clamp(18px, 6vw, 90px),
-      calc((100vw - 24px - var(--safe-left) - var(--safe-right)) / var(--view-cols)),
-      calc((100dvh - 110px - var(--safe-top) - var(--safe-bottom)) / var(--view-rows))
+      calc((100vw - 24px - var(--casaes-esq, 0px) - var(--safe-left) - var(--safe-right)) / var(--view-cols) - 2px),
+      calc((100dvh - 110px - var(--casaes-topo, 0px) - var(--safe-top) - var(--safe-bottom)) / var(--view-rows))
     );
     padding: 4px;
     border-radius: 8px;
@@ -2463,8 +2469,8 @@ body.home-ativa .tela-inicial {
    ============================================================================= */
 
 body.home-ativa .tela-inicial-hero {
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - var(--casaes-topo, 0px));
+  min-height: calc(100dvh - var(--casaes-topo, 0px));
   padding-top: clamp(2rem, 7vh, 4rem);
   padding-bottom: clamp(2rem, 6vh, 3.5rem);
 }

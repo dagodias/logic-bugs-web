@@ -19,6 +19,9 @@ if (!containerRaiz) {
 const jogo = new Game(containerRaiz);
 jogo.iniciar();
 
+// O contexto vivo da Dóri (a casa do Ensino Social, GAMES/casa/casa-es.js, lê isto toda vez que a Dóri abre).
+(window as unknown as { casaEsContexto: () => string }).casaEsContexto = () => jogo.resumoParaDori();
+
 // Expor o jogo no window pra debug em desenvolvimento (typecheck-safe).
 if (import.meta.env.DEV) {
   (window as unknown as { __jogo: Game }).__jogo = jogo;

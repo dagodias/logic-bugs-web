@@ -49,6 +49,44 @@ export class Game {
   }
 
   /**
+   * O que o jogador está vendo e fazendo AGORA, em texto, pra Dóri (window.casaEsContexto, que a casa do
+   * Ensino Social lê toda vez que a Dóri abre; teto de 1500 caracteres nas duas pontas).
+   * SOMENTE LEITURA: só olha o estado, nunca move, desfaz nem reinicia nada.
+   */
+  resumoParaDori(): string {
+    const abertura = 'O aluno esta no Logic Bugs, jogo de puzzle 2D em grade do Ensino Social: insetos engenheiros'
+      + ' resolvem labirintos logicos empurrando blocos, pegando chaves e gemas e abrindo a saida.';
+    const comoJogar = 'Como se joga: setas ou WASD movem o inseto; Tab ou as teclas 1 a 5 trocam de inseto; Z desfaz'
+      + ' o ultimo movimento; R reinicia a fase. Pense antes de mover: um bloco empurrado para um canto nao volta.';
+    const total = this.niveis.todas.length;
+    const linhas: string[] = [abertura];
+
+    if (this.tela === 'jogo' && this.estado.fase) {
+      const f = this.estado.fase;
+      const e = this.estado;
+      // o número é a posição na lista (as fases tutorial têm id interno alto, tipo 1000)
+      const posicao = this.niveis.todas.findIndex((x) => x.id === f.id) + 1;
+      const qual = f.dificuldade === 'tutorial' ? 'Tutorial' : 'Fase atual';
+      linhas.push(`${qual}: ${posicao > 0 ? posicao : f.id} de ${total}, "${f.nome}" (dificuldade ${f.dificuldade}).`);
+      if (f.pista) linhas.push(`Pista da fase: ${f.pista}`);
+      const progresso = [`${e.movimentos} movimentos`];
+      if (e.totalColetaveis > 0) progresso.push(`${e.coletaveisColetados} de ${e.totalColetaveis} gemas`);
+      if (e.totalChaves > 0) progresso.push(`${e.chavesColetadas} de ${e.totalChaves} chaves`);
+      linhas.push(`Ate agora: ${progresso.join(', ')}.${e.completou ? ' A fase ja foi completada.' : ''}`);
+    } else if (this.tela === 'selecao') {
+      let completas = 0;
+      for (const f of this.niveis.todas) if (this.niveis.estaCompleta(f.id)) completas++;
+      linhas.push(`Esta escolhendo a fase: o jogo tem ${total} fases e ele ja completou ${completas}.`);
+    } else if (this.tela === 'ranking') {
+      linhas.push('Esta olhando o ranking do jogo.');
+    } else {
+      linhas.push('Esta na tela inicial, antes de escolher a fase.');
+    }
+    linhas.push(comoJogar);
+    return linhas.join('\n').slice(0, 1500);
+  }
+
+  /**
    * Inicializa todos os sistemas e abre a tela inicial.
    * Chamar uma única vez no boot.
    */

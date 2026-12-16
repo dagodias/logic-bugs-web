@@ -761,7 +761,7 @@ export class UIManager {
     const chip = document.createElement('div');
     chip.className = 'chip-login';
     chip.style.cssText =
-      'position:fixed;top:12px;right:12px;z-index:50;display:flex;align-items:center;gap:8px;' +
+      'position:fixed;top:calc(12px + var(--casaes-topo, 0px));right:12px;z-index:50;display:flex;align-items:center;gap:8px;' +
       'padding:6px 12px;border-radius:999px;font:600 13px/1.2 system-ui,sans-serif;' +
       'background:rgba(28,28,32,0.85);color:#fff;border:1px solid rgba(255,255,255,0.15);' +
       'backdrop-filter:blur(8px);text-decoration:none;cursor:pointer;transition:transform .2s;';

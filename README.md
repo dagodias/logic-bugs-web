@@ -95,6 +95,22 @@ logic-bugs-web/
 
 ---
 
+## A casa do Ensino Social em volta do jogo (16/12/2026, P-342)
+
+O `index.html` carrega `/casa/casa-es.js` (peça do portal, repo `SERVIDOR`, pasta `GAMES/casa/`): no computador um
+**trilho de 112 px** à esquerda (as portas do Ensino Social, a Dóri, o menu do site e a conta), no celular uma **faixa de
+38 px** no topo (`data-barra="celular"`). A peça empurra a página com `padding-left`/`padding-top` no `body` e expõe quanto
+ocupa nas variáveis `--casaes-esq` e `--casaes-topo` (valem 0 sem a casa).
+
+⛔ **Toda conta de tamanho que use `100vw`/`100vh`/`100dvh` tem que descontar as duas** (`calc((100vw - 60px - var(--casaes-esq, 0px)) / var(--view-cols) - 2px)`):
+foi o que fez o tabuleiro de 32 colunas passar da janela. Peça `position: fixed` encostada na beirada também desvia
+(`top: calc(12px + var(--casaes-topo, 0px))`). O `- 2px` é o gap entre as células, que o offset fixo não cobria.
+
+`window.casaEsContexto` (em `main.ts`, lê `Game.resumoParaDori()`) é o que a **Dóri** recebe a cada vez que abre: a fase,
+os movimentos, as gemas e as chaves. **Só leitura**: nunca mexa no jogo dali. Contrato completo: `GAMES/casa/README.md`.
+
+---
+
 ## Filosofia
 
 3 princípios que guiam toda decisão:
